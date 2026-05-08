@@ -1,0 +1,2010 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#14171a">
+<meta name="description" content="EAU 2026 Cáncer de Próstata · Clasificador de riesgo, navegador de tratamiento y calculadoras clínicas.">
+
+<!-- PWA -->
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="32x32" href="icon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>EAU 2026 · Cáncer de próstata</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#FAF7F2;
+    --paper-2:#F2EEE7;
+    --paper-3:#EAE5DC;
+    --ink:#14171a;
+    --ink-2:#3A3F44;
+    --ink-3:#6B7178;
+    --ink-4:#9CA1A8;
+    --line:#D9D3C7;
+    --line-2:#E5E0D5;
+
+    --accent:#1F4D4D;        /* deep teal */
+    --accent-2:#2C6B6B;
+    --accent-soft:#E2EAE7;
+
+    --low:#3F6B4F;           /* sober green */
+    --low-bg:#E5EDE6;
+    --fav:#946F2B;           /* ochre */
+    --fav-bg:#F2E9D5;
+    --unfav:#A36029;         /* burnt orange */
+    --unfav-bg:#F2DDC9;
+    --high:#8B3A2E;          /* terracotta */
+    --high-bg:#EFD7CF;
+    --advanced:#5A2A28;      /* deep burgundy */
+    --advanced-bg:#E5CFCC;
+    --metastatic:#2E2A4A;    /* deep indigo */
+    --metastatic-bg:#D8D5E2;
+
+    --strong:#1F4D4D;
+    --weak:#6B7178;
+
+    --radius:16px;
+    --radius-sm:10px;
+    --radius-lg:22px;
+
+    --safe-bottom:env(safe-area-inset-bottom, 0px);
+    --safe-top:env(safe-area-inset-top, 0px);
+  }
+
+  *,*::before,*::after{box-sizing:border-box;}
+  html,body{margin:0;padding:0;background:var(--paper);color:var(--ink);}
+  html{ -webkit-text-size-adjust:100%; }
+  body{
+    font-family:"Inter Tight", -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+    font-size:16px;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+    overscroll-behavior-y:none;
+    min-height:100vh;
+    min-height:100dvh;
+  }
+  button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;-webkit-tap-highlight-color:transparent;}
+  input{font-family:inherit;-webkit-appearance:none;appearance:none;}
+  input[type=number]::-webkit-inner-spin-button,
+  input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0;}
+
+  /* App shell */
+  .app{
+    max-width:480px;
+    margin:0 auto;
+    min-height:100vh;
+    min-height:100dvh;
+    background:var(--paper);
+    position:relative;
+    box-shadow:0 0 0 1px rgba(0,0,0,0.02);
+  }
+
+  /* Header */
+  .header{
+    position:sticky;
+    top:0;
+    z-index:50;
+    background:rgba(250,247,242,0.92);
+    backdrop-filter:blur(20px) saturate(180%);
+    -webkit-backdrop-filter:blur(20px) saturate(180%);
+    border-bottom:1px solid var(--line-2);
+    padding:calc(var(--safe-top) + 14px) 20px 12px;
+  }
+  .header-row{display:flex;align-items:center;justify-content:space-between;gap:12px;}
+  .brand{display:flex;align-items:center;gap:10px;min-width:0;}
+  .brand-mark{
+    width:34px;height:34px;border-radius:9px;
+    background:var(--ink);color:var(--paper);
+    display:grid;place-items:center;
+    font-family:"Fraunces", serif;
+    font-weight:600;font-size:15px;
+    letter-spacing:-0.02em;
+    flex-shrink:0;
+  }
+  .brand-text{display:flex;flex-direction:column;line-height:1.1;min-width:0;}
+  .brand-title{
+    font-family:"Fraunces", serif;
+    font-weight:500;font-size:17px;
+    letter-spacing:-0.02em;
+    color:var(--ink);
+  }
+  .brand-sub{
+    font-size:11px;color:var(--ink-3);
+    letter-spacing:0.04em;
+    text-transform:uppercase;
+    margin-top:2px;
+    font-weight:500;
+  }
+  .info-btn{
+    width:36px;height:36px;
+    border-radius:50%;
+    background:var(--paper-2);
+    border:1px solid var(--line-2);
+    color:var(--ink-2);
+    display:grid;place-items:center;
+    font-size:14px;font-weight:600;
+    transition:transform 0.15s ease, background 0.15s ease;
+  }
+  .info-btn:active{transform:scale(0.92);background:var(--paper-3);}
+
+  /* Main content */
+  .main{
+    padding:20px 20px 120px;
+    min-height:calc(100vh - 200px);
+  }
+  .page{display:none;animation:fadeIn 0.25s ease;}
+  .page.active{display:block;}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:none;}}
+
+  .page-title{
+    font-family:"Fraunces", serif;
+    font-weight:500;
+    font-size:30px;
+    letter-spacing:-0.025em;
+    line-height:1.1;
+    margin:8px 0 6px;
+    color:var(--ink);
+  }
+  .page-sub{
+    font-size:14px;
+    color:var(--ink-3);
+    margin:0 0 24px;
+    line-height:1.45;
+  }
+
+  /* Section / card */
+  .section{margin-bottom:22px;}
+  .section-label{
+    font-size:11px;
+    font-weight:600;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:var(--ink-3);
+    margin:0 0 10px;
+    padding:0 2px;
+  }
+  .card{
+    background:#fff;
+    border:1px solid var(--line-2);
+    border-radius:var(--radius);
+    padding:18px;
+    box-shadow:0 1px 2px rgba(20,23,26,0.03), 0 4px 16px rgba(20,23,26,0.04);
+  }
+  .card + .card{margin-top:12px;}
+  .card-tight{padding:14px 16px;}
+
+  /* Inputs */
+  .field{margin-bottom:18px;}
+  .field:last-child{margin-bottom:0;}
+  .field-label{
+    display:flex;align-items:baseline;justify-content:space-between;
+    font-size:13px;
+    font-weight:600;
+    color:var(--ink-2);
+    margin-bottom:10px;
+    letter-spacing:-0.005em;
+  }
+  .field-hint{
+    font-size:11px;
+    color:var(--ink-4);
+    font-weight:500;
+    letter-spacing:0;
+  }
+
+  .num-input-wrap{position:relative;}
+  .num-input{
+    width:100%;
+    height:56px;
+    background:var(--paper-2);
+    border:1px solid var(--line-2);
+    border-radius:14px;
+    padding:0 70px 0 18px;
+    font-size:22px;
+    font-weight:500;
+    color:var(--ink);
+    font-family:"JetBrains Mono", ui-monospace, monospace;
+    letter-spacing:-0.01em;
+    transition:border-color 0.15s ease, background 0.15s ease;
+  }
+  .num-input:focus{outline:none;border-color:var(--accent);background:#fff;}
+  .num-unit{
+    position:absolute;
+    right:18px;top:50%;transform:translateY(-50%);
+    font-size:13px;color:var(--ink-3);
+    font-weight:500;
+    pointer-events:none;
+  }
+
+  /* Chip groups */
+  .chips{
+    display:grid;
+    gap:8px;
+  }
+  .chips-5{grid-template-columns:repeat(5,1fr);}
+  .chips-4{grid-template-columns:repeat(4,1fr);}
+  .chips-2{grid-template-columns:repeat(2,1fr);}
+  .chip{
+    min-height:56px;
+    padding:6px 4px;
+    border-radius:12px;
+    background:var(--paper-2);
+    border:1.5px solid var(--line-2);
+    font-size:15px;
+    font-weight:600;
+    color:var(--ink-2);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:2px;
+    transition:all 0.15s ease;
+    text-align:center;
+  }
+  .chip-sub{
+    font-size:9.5px;
+    color:var(--ink-4);
+    font-weight:500;
+    letter-spacing:0.02em;
+    text-transform:uppercase;
+  }
+  .chip:active{transform:scale(0.96);}
+  .chip.active{
+    background:var(--ink);
+    color:var(--paper);
+    border-color:var(--ink);
+  }
+  .chip.active .chip-sub{color:var(--ink-4);}
+
+  /* Risk result */
+  .risk-result{
+    margin-top:20px;
+    border-radius:var(--radius-lg);
+    overflow:hidden;
+    border:1px solid var(--line-2);
+    background:#fff;
+    box-shadow:0 4px 20px rgba(20,23,26,0.06);
+    transition:opacity 0.3s ease, transform 0.3s ease;
+  }
+  .risk-empty{
+    padding:32px 24px;
+    text-align:center;
+    color:var(--ink-4);
+    font-size:14px;
+    line-height:1.5;
+  }
+  .risk-empty-icon{
+    width:48px;height:48px;
+    margin:0 auto 14px;
+    border-radius:50%;
+    background:var(--paper-2);
+    display:grid;place-items:center;
+    color:var(--ink-3);
+  }
+  .risk-banner{
+    padding:22px 22px 20px;
+    color:#fff;
+    position:relative;
+  }
+  .risk-banner-label{
+    font-size:11px;
+    font-weight:600;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    opacity:0.75;
+  }
+  .risk-banner-name{
+    font-family:"Fraunces", serif;
+    font-weight:500;
+    font-size:32px;
+    letter-spacing:-0.02em;
+    line-height:1.05;
+    margin:6px 0 0;
+  }
+  .risk-banner-criteria{
+    margin-top:14px;
+    font-size:13px;
+    line-height:1.5;
+    opacity:0.92;
+    font-family:"JetBrains Mono", monospace;
+    background:rgba(255,255,255,0.12);
+    border:1px solid rgba(255,255,255,0.15);
+    border-radius:10px;
+    padding:10px 12px;
+  }
+  .risk-actions{
+    padding:18px 20px 20px;
+    background:#fff;
+  }
+  .risk-actions-title{
+    font-size:11px;
+    font-weight:600;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:var(--ink-3);
+    margin:0 0 10px;
+  }
+  .risk-action-btn{
+    width:100%;
+    height:48px;
+    background:var(--ink);
+    color:var(--paper);
+    border-radius:12px;
+    font-size:15px;
+    font-weight:600;
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    transition:transform 0.15s ease, background 0.15s ease;
+    letter-spacing:-0.005em;
+  }
+  .risk-action-btn:active{transform:scale(0.98);background:var(--ink-2);}
+
+  /* Risk color variants */
+  .risk-low{background:linear-gradient(135deg,var(--low) 0%,#2E5740 100%);}
+  .risk-fav{background:linear-gradient(135deg,var(--fav) 0%,#75561E 100%);}
+  .risk-unfav{background:linear-gradient(135deg,var(--unfav) 0%,#82471D 100%);}
+  .risk-high{background:linear-gradient(135deg,var(--high) 0%,#6E2A1F 100%);}
+  .risk-advanced{background:linear-gradient(135deg,var(--advanced) 0%,#3F1B19 100%);}
+
+  /* Treatment navigator */
+  .stage-scroll{
+    display:flex;
+    gap:8px;
+    overflow-x:auto;
+    -webkit-overflow-scrolling:touch;
+    padding:4px 20px 8px;
+    margin:0 -20px 16px;
+    scroll-snap-type:x proximity;
+    scrollbar-width:none;
+  }
+  .stage-scroll::-webkit-scrollbar{display:none;}
+  .stage-pill{
+    flex:0 0 auto;
+    height:42px;
+    padding:0 16px;
+    border-radius:21px;
+    background:var(--paper-2);
+    border:1.5px solid var(--line-2);
+    font-size:13px;
+    font-weight:600;
+    color:var(--ink-2);
+    display:flex;align-items:center;
+    transition:all 0.15s ease;
+    scroll-snap-align:start;
+    letter-spacing:-0.005em;
+  }
+  .stage-pill:active{transform:scale(0.96);}
+  .stage-pill.active{
+    background:var(--ink);
+    color:var(--paper);
+    border-color:var(--ink);
+  }
+
+  .stage-header{
+    margin-bottom:18px;
+    padding:0 2px;
+  }
+  .stage-header-eyebrow{
+    font-size:11px;
+    font-weight:600;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    color:var(--accent);
+    margin:0 0 6px;
+  }
+  .stage-header-title{
+    font-family:"Fraunces", serif;
+    font-weight:500;
+    font-size:24px;
+    letter-spacing:-0.02em;
+    line-height:1.15;
+    margin:0 0 8px;
+    color:var(--ink);
+  }
+  .stage-header-desc{
+    font-size:14px;
+    color:var(--ink-3);
+    line-height:1.5;
+    margin:0;
+  }
+
+  /* Recommendation list */
+  .rec-group{margin-bottom:18px;}
+  .rec-group-title{
+    display:flex;align-items:center;gap:8px;
+    font-size:12px;
+    font-weight:600;
+    letter-spacing:0.05em;
+    text-transform:uppercase;
+    color:var(--ink-2);
+    margin:0 0 10px;
+    padding:0 2px;
+  }
+  .rec-group-icon{
+    width:22px;height:22px;
+    border-radius:6px;
+    background:var(--accent-soft);
+    color:var(--accent);
+    display:grid;place-items:center;
+    flex-shrink:0;
+  }
+  .rec-item{
+    background:#fff;
+    border:1px solid var(--line-2);
+    border-radius:14px;
+    padding:14px 16px;
+    margin-bottom:8px;
+    display:flex;align-items:flex-start;gap:12px;
+    transition:transform 0.1s ease;
+  }
+  .rec-item:last-child{margin-bottom:0;}
+  .rec-strength{
+    flex:0 0 auto;
+    margin-top:2px;
+    width:auto;
+    height:22px;
+    padding:0 8px;
+    border-radius:6px;
+    font-size:10px;
+    font-weight:700;
+    letter-spacing:0.05em;
+    text-transform:uppercase;
+    display:inline-flex;align-items:center;
+    background:var(--accent-soft);
+    color:var(--accent);
+  }
+  .rec-strength.weak{
+    background:var(--paper-3);
+    color:var(--ink-3);
+  }
+  .rec-strength.do-not{
+    background:var(--high-bg);
+    color:var(--high);
+  }
+  .rec-text{
+    font-size:14.5px;
+    line-height:1.45;
+    color:var(--ink);
+    flex:1;
+    letter-spacing:-0.005em;
+  }
+  .rec-text strong{font-weight:600;color:var(--ink);}
+
+  /* Calculator sub-tabs */
+  .calc-tabs{
+    display:flex;
+    gap:6px;
+    background:var(--paper-2);
+    border:1px solid var(--line-2);
+    border-radius:14px;
+    padding:4px;
+    margin-bottom:20px;
+  }
+  .calc-tab{
+    flex:1;
+    height:42px;
+    border-radius:10px;
+    font-size:13px;
+    font-weight:600;
+    color:var(--ink-3);
+    transition:all 0.15s ease;
+    letter-spacing:-0.005em;
+  }
+  .calc-tab.active{
+    background:#fff;
+    color:var(--ink);
+    box-shadow:0 1px 3px rgba(20,23,26,0.08);
+  }
+
+  .calc-panel{display:none;animation:fadeIn 0.2s ease;}
+  .calc-panel.active{display:block;}
+
+  /* Calc result block */
+  .calc-result{
+    margin-top:20px;
+    background:var(--ink);
+    border-radius:var(--radius);
+    padding:22px 22px 20px;
+    color:var(--paper);
+    box-shadow:0 4px 20px rgba(20,23,26,0.15);
+  }
+  .calc-result-label{
+    font-size:11px;
+    font-weight:600;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:rgba(250,247,242,0.65);
+    margin:0 0 6px;
+  }
+  .calc-result-value{
+    font-family:"JetBrains Mono", monospace;
+    font-size:38px;
+    font-weight:500;
+    letter-spacing:-0.03em;
+    line-height:1;
+    color:var(--paper);
+  }
+  .calc-result-unit{
+    font-size:18px;
+    color:rgba(250,247,242,0.65);
+    font-weight:400;
+    margin-left:6px;
+    letter-spacing:0;
+  }
+  .calc-interp{
+    margin-top:14px;
+    padding-top:14px;
+    border-top:1px solid rgba(250,247,242,0.12);
+    font-size:13px;
+    line-height:1.5;
+    color:rgba(250,247,242,0.85);
+  }
+  .calc-interp strong{color:var(--paper);font-weight:600;}
+
+  .calc-empty{
+    margin-top:20px;
+    padding:24px;
+    text-align:center;
+    border:1.5px dashed var(--line);
+    border-radius:var(--radius);
+    color:var(--ink-4);
+    font-size:13px;
+    line-height:1.5;
+  }
+
+  /* PSA-DT entries */
+  .psa-entries{margin-bottom:14px;}
+  .psa-entry{
+    display:grid;
+    grid-template-columns:1fr 1fr 36px;
+    gap:8px;
+    margin-bottom:8px;
+    align-items:stretch;
+  }
+  .psa-entry input{
+    height:48px;
+    background:var(--paper-2);
+    border:1px solid var(--line-2);
+    border-radius:10px;
+    padding:0 12px;
+    font-size:15px;
+    font-weight:500;
+    color:var(--ink);
+    font-family:"JetBrains Mono", monospace;
+    width:100%;
+  }
+  .psa-entry input:focus{outline:none;border-color:var(--accent);background:#fff;}
+  .psa-entry input[type=date]{font-family:"Inter Tight",sans-serif;font-size:13px;}
+  .psa-remove{
+    height:48px;
+    border-radius:10px;
+    background:var(--paper-2);
+    border:1px solid var(--line-2);
+    color:var(--ink-3);
+    display:grid;place-items:center;
+    transition:background 0.15s ease;
+    font-size:18px;
+  }
+  .psa-remove:active{background:var(--high-bg);color:var(--high);}
+  .psa-add{
+    width:100%;
+    height:46px;
+    border-radius:12px;
+    border:1.5px dashed var(--line);
+    color:var(--ink-3);
+    font-size:14px;
+    font-weight:600;
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    transition:all 0.15s ease;
+  }
+  .psa-add:active{background:var(--paper-2);color:var(--ink);}
+
+  /* Gleason picker */
+  .gleason-row{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:14px;
+  }
+  .gleason-col-label{
+    font-size:13px;
+    font-weight:600;
+    color:var(--ink-2);
+    margin-bottom:8px;
+  }
+  .gleason-col-sub{
+    font-size:11px;
+    color:var(--ink-4);
+    font-weight:500;
+    margin-bottom:8px;
+    margin-top:2px;
+    letter-spacing:0;
+  }
+  .gleason-grid{
+    display:grid;
+    grid-template-columns:repeat(5,1fr);
+    gap:6px;
+  }
+  .gleason-cell{
+    aspect-ratio:1;
+    border-radius:10px;
+    background:var(--paper-2);
+    border:1.5px solid var(--line-2);
+    font-size:18px;
+    font-weight:600;
+    color:var(--ink-2);
+    display:grid;place-items:center;
+    transition:all 0.15s ease;
+    font-family:"JetBrains Mono", monospace;
+  }
+  .gleason-cell.disabled{opacity:0.35;}
+  .gleason-cell:active:not(.disabled){transform:scale(0.92);}
+  .gleason-cell.active{
+    background:var(--ink);
+    color:var(--paper);
+    border-color:var(--ink);
+  }
+
+  /* Bottom navigation */
+  .nav{
+    position:fixed;
+    left:0;right:0;bottom:0;
+    z-index:50;
+    padding:0 0 var(--safe-bottom);
+    background:rgba(250,247,242,0.95);
+    backdrop-filter:blur(20px) saturate(180%);
+    -webkit-backdrop-filter:blur(20px) saturate(180%);
+    border-top:1px solid var(--line-2);
+  }
+  .nav-inner{
+    max-width:480px;
+    margin:0 auto;
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    height:72px;
+  }
+  .nav-btn{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:4px;
+    color:var(--ink-3);
+    font-size:11px;
+    font-weight:600;
+    letter-spacing:-0.005em;
+    transition:color 0.15s ease;
+    padding:0 4px;
+  }
+  .nav-btn svg{
+    width:24px;height:24px;
+    stroke-width:1.8;
+    transition:transform 0.15s ease;
+  }
+  .nav-btn.active{color:var(--ink);}
+  .nav-btn.active svg{transform:translateY(-1px);}
+  .nav-btn:active svg{transform:scale(0.88);}
+
+  /* Modal */
+  .modal-overlay{
+    position:fixed;
+    inset:0;
+    background:rgba(20,23,26,0.4);
+    backdrop-filter:blur(4px);
+    -webkit-backdrop-filter:blur(4px);
+    z-index:100;
+    display:none;
+    align-items:flex-end;
+    justify-content:center;
+    animation:fadeIn 0.2s ease;
+  }
+  .modal-overlay.active{display:flex;}
+  .modal{
+    width:100%;
+    max-width:480px;
+    background:var(--paper);
+    border-radius:24px 24px 0 0;
+    padding:8px 22px calc(28px + var(--safe-bottom));
+    max-height:88vh;
+    overflow-y:auto;
+    animation:slideUp 0.3s cubic-bezier(0.2,0.8,0.2,1);
+  }
+  @keyframes slideUp{from{transform:translateY(100%);}to{transform:none;}}
+  .modal-handle{
+    width:40px;height:4px;
+    background:var(--line);
+    border-radius:2px;
+    margin:6px auto 18px;
+  }
+  .modal-title{
+    font-family:"Fraunces", serif;
+    font-weight:500;
+    font-size:24px;
+    letter-spacing:-0.02em;
+    line-height:1.15;
+    margin:0 0 14px;
+    color:var(--ink);
+  }
+  .modal-body{
+    font-size:14.5px;
+    line-height:1.55;
+    color:var(--ink-2);
+  }
+  .modal-body p{margin:0 0 12px;}
+  .modal-body strong{color:var(--ink);font-weight:600;}
+  .modal-body ul{margin:0 0 12px;padding-left:18px;}
+  .modal-body li{margin-bottom:6px;}
+  .modal-close{
+    width:100%;
+    height:50px;
+    background:var(--ink);
+    color:var(--paper);
+    border-radius:14px;
+    font-size:15px;
+    font-weight:600;
+    margin-top:16px;
+    transition:transform 0.15s ease;
+  }
+  .modal-close:active{transform:scale(0.98);}
+
+  /* Info page */
+  .info-block{
+    background:#fff;
+    border:1px solid var(--line-2);
+    border-radius:var(--radius);
+    padding:18px;
+    margin-bottom:12px;
+  }
+  .info-block-title{
+    font-family:"Fraunces", serif;
+    font-weight:500;
+    font-size:18px;
+    letter-spacing:-0.015em;
+    margin:0 0 8px;
+    color:var(--ink);
+  }
+  .info-block-text{
+    font-size:14px;
+    line-height:1.55;
+    color:var(--ink-2);
+    margin:0;
+  }
+  .info-block-text + .info-block-text{margin-top:10px;}
+
+  .disclaimer-card{
+    background:var(--high-bg);
+    border:1px solid #E0BFB6;
+    border-radius:var(--radius);
+    padding:16px 18px;
+    margin-bottom:12px;
+  }
+  .disclaimer-title{
+    font-size:13px;
+    font-weight:700;
+    color:var(--high);
+    letter-spacing:0.02em;
+    margin:0 0 6px;
+    text-transform:uppercase;
+  }
+  .disclaimer-text{
+    font-size:13.5px;
+    line-height:1.5;
+    color:#5A2A22;
+    margin:0;
+  }
+
+  /* Quick reference inline tags */
+  .tag-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;}
+  .tag{
+    padding:4px 10px;
+    border-radius:6px;
+    background:var(--paper-2);
+    border:1px solid var(--line-2);
+    font-size:11px;
+    font-weight:600;
+    color:var(--ink-2);
+    letter-spacing:0.02em;
+    font-family:"JetBrains Mono", monospace;
+  }
+  .tag.primary{background:var(--accent-soft);border-color:var(--accent-soft);color:var(--accent);}
+
+  /* small tweaks */
+  .text-xs{font-size:12px;color:var(--ink-3);}
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="header-row">
+      <div class="brand">
+        <div class="brand-mark">P</div>
+        <div class="brand-text">
+          <div class="brand-title" id="headerTitle">Cáncer de próstata</div>
+          <div class="brand-sub">EAU · EANM · ESTRO · 2026</div>
+        </div>
+      </div>
+      <button class="info-btn" onclick="openModal('about')" aria-label="Información">i</button>
+    </div>
+  </header>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- ============================================ -->
+    <!-- PAGE 1: RISK CLASSIFIER                      -->
+    <!-- ============================================ -->
+    <section class="page active" id="page-risk">
+      <h1 class="page-title">Clasificador de riesgo</h1>
+      <p class="page-sub">EAU 2026 · Tabla 4.3. Introduce los 4 parámetros para obtener el grupo de riesgo y las recomendaciones aplicables.</p>
+
+      <div class="card">
+        <div class="field">
+          <div class="field-label">
+            <span>PSA sérico</span>
+            <span class="field-hint">ng/mL</span>
+          </div>
+          <div class="num-input-wrap">
+            <input type="number" inputmode="decimal" class="num-input" id="psaInput" placeholder="0.00" step="0.1" min="0">
+            <span class="num-unit">ng/mL</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-label">
+            <span>ISUP Grade Group</span>
+            <span class="field-hint">Biopsia</span>
+          </div>
+          <div class="chips chips-5" id="isupChips">
+            <button class="chip" data-isup="1">1<span class="chip-sub">GS ≤6</span></button>
+            <button class="chip" data-isup="2">2<span class="chip-sub">3+4</span></button>
+            <button class="chip" data-isup="3">3<span class="chip-sub">4+3</span></button>
+            <button class="chip" data-isup="4">4<span class="chip-sub">GS 8</span></button>
+            <button class="chip" data-isup="5">5<span class="chip-sub">GS 9-10</span></button>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-label">
+            <span>cT (estadio clínico)</span>
+            <span class="field-hint">DRE</span>
+          </div>
+          <div class="chips chips-4" id="ctChips">
+            <button class="chip" data-ct="1">cT1<span class="chip-sub">No palpable</span></button>
+            <button class="chip" data-ct="2">cT2<span class="chip-sub">Próstata</span></button>
+            <button class="chip" data-ct="3">cT3<span class="chip-sub">Extracaps</span></button>
+            <button class="chip" data-ct="4">cT4<span class="chip-sub">Vecindad</span></button>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-label">
+            <span>cN (ganglios)</span>
+            <span class="field-hint">Imagen convencional</span>
+          </div>
+          <div class="chips chips-2" id="cnChips">
+            <button class="chip" data-cn="0">cN0<span class="chip-sub">Negativo</span></button>
+            <button class="chip" data-cn="1">cN1<span class="chip-sub">Pélvicos +</span></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Result -->
+      <div class="risk-result" id="riskResult">
+        <div class="risk-empty">
+          <div class="risk-empty-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9"/>
+              <path d="M12 8v4M12 16h.01"/>
+            </svg>
+          </div>
+          Completa los 4 parámetros para calcular el grupo de riesgo
+        </div>
+      </div>
+
+      <div style="margin-top:18px;font-size:11.5px;color:var(--ink-4);line-height:1.5;padding:0 4px;">
+        Estadio clínico basado en tacto rectal (DRE). cN basado en TC/RM o gammagrafía. Estratificación EAU 2026 (Cornford et al.).
+      </div>
+    </section>
+
+
+    <!-- ============================================ -->
+    <!-- PAGE 2: TREATMENT NAVIGATOR                  -->
+    <!-- ============================================ -->
+    <section class="page" id="page-treatment">
+      <h1 class="page-title">Tratamiento por estadio</h1>
+      <p class="page-sub">Recomendaciones EAU 2026 organizadas por escenario clínico.</p>
+
+      <div class="stage-scroll" id="stageScroll">
+        <button class="stage-pill active" data-stage="low">Localizado bajo riesgo</button>
+        <button class="stage-pill" data-stage="int-fav">Intermedio favorable</button>
+        <button class="stage-pill" data-stage="int-unfav">Intermedio desfavorable</button>
+        <button class="stage-pill" data-stage="high">Alto riesgo localizado</button>
+        <button class="stage-pill" data-stage="advanced">Localmente avanzado</button>
+        <button class="stage-pill" data-stage="cN1">cN1 M0</button>
+        <button class="stage-pill" data-stage="mhspc">mHSPC</button>
+        <button class="stage-pill" data-stage="nmcrpc">nmCRPC</button>
+        <button class="stage-pill" data-stage="mcrpc-1l">mCRPC 1ª línea</button>
+        <button class="stage-pill" data-stage="mcrpc-2l">mCRPC ≥2ª línea</button>
+      </div>
+
+      <div id="stageContent"></div>
+    </section>
+
+
+    <!-- ============================================ -->
+    <!-- PAGE 3: CALCULATORS                          -->
+    <!-- ============================================ -->
+    <section class="page" id="page-calc">
+      <h1 class="page-title">Calculadoras</h1>
+      <p class="page-sub">Herramientas de uso rápido en consulta.</p>
+
+      <div class="calc-tabs" role="tablist">
+        <button class="calc-tab active" data-calc="density">Densidad</button>
+        <button class="calc-tab" data-calc="psadt">PSA-DT</button>
+        <button class="calc-tab" data-calc="gleason">Gleason</button>
+        <button class="calc-tab" data-calc="cast">Castración</button>
+      </div>
+
+      <!-- PSA DENSITY -->
+      <div class="calc-panel active" id="calc-density">
+        <div class="card">
+          <div class="field">
+            <div class="field-label">
+              <span>PSA total</span>
+              <span class="field-hint">ng/mL</span>
+            </div>
+            <div class="num-input-wrap">
+              <input type="number" inputmode="decimal" class="num-input" id="dPsa" placeholder="0.00" step="0.1" min="0">
+              <span class="num-unit">ng/mL</span>
+            </div>
+          </div>
+          <div class="field">
+            <div class="field-label">
+              <span>Volumen prostático</span>
+              <span class="field-hint">RM o eco</span>
+            </div>
+            <div class="num-input-wrap">
+              <input type="number" inputmode="decimal" class="num-input" id="dVol" placeholder="0" step="1" min="0">
+              <span class="num-unit">cc (mL)</span>
+            </div>
+          </div>
+        </div>
+        <div id="densityResult"></div>
+        <div style="margin-top:14px;font-size:12px;color:var(--ink-4);line-height:1.5;padding:0 4px;">
+          Umbrales orientativos EAU 2026: &lt;0.10 muy improbable csPCa · 0.10-0.15 zona gris · 0.15-0.20 sospecha intermedia · &gt;0.20 alta probabilidad de cáncer significativo.
+        </div>
+      </div>
+
+      <!-- PSA DOUBLING TIME -->
+      <div class="calc-panel" id="calc-psadt">
+        <div class="card">
+          <div style="font-size:13px;color:var(--ink-3);margin-bottom:14px;line-height:1.5;">
+            Introduce <strong style="color:var(--ink);">≥3 valores</strong> de PSA con sus fechas. Ideales: en los últimos 12 meses, separados &gt;4 semanas.
+          </div>
+          <div class="psa-entries" id="psaEntries"></div>
+          <button class="psa-add" id="psaAdd">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            Añadir medición
+          </button>
+        </div>
+        <div id="psadtResult"></div>
+        <div style="margin-top:14px;font-size:12px;color:var(--ink-4);line-height:1.5;padding:0 4px;">
+          Cálculo por regresión lineal de ln(PSA) vs tiempo. Umbrales clave: <strong>nmCRPC alto riesgo PSA-DT &lt;10 meses</strong> · ADT monoterapia en alto riesgo localizado solo si PSA-DT &lt;12 meses.
+        </div>
+      </div>
+
+      <!-- GLEASON → ISUP -->
+      <div class="calc-panel" id="calc-gleason">
+        <div class="card">
+          <div class="gleason-row">
+            <div>
+              <div class="gleason-col-label">Patrón primario</div>
+              <div class="gleason-col-sub">Más extenso</div>
+              <div class="gleason-grid" id="glPrimary">
+                <button class="gleason-cell disabled" data-g="1">1</button>
+                <button class="gleason-cell disabled" data-g="2">2</button>
+                <button class="gleason-cell" data-g="3">3</button>
+                <button class="gleason-cell" data-g="4">4</button>
+                <button class="gleason-cell" data-g="5">5</button>
+              </div>
+            </div>
+            <div>
+              <div class="gleason-col-label">Patrón secundario</div>
+              <div class="gleason-col-sub">2º más común</div>
+              <div class="gleason-grid" id="glSecondary">
+                <button class="gleason-cell disabled" data-g="1">1</button>
+                <button class="gleason-cell disabled" data-g="2">2</button>
+                <button class="gleason-cell" data-g="3">3</button>
+                <button class="gleason-cell" data-g="4">4</button>
+                <button class="gleason-cell" data-g="5">5</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div id="gleasonResult"></div>
+        <div style="margin-top:14px;font-size:12px;color:var(--ink-4);line-height:1.5;padding:0 4px;">
+          ISUP 2014/2019. Patrones 1-2 eliminados de la práctica clínica. Si solo hay un patrón, dóblalo. Para 3 patrones en biopsia: el más común + el de mayor grado.
+        </div>
+      </div>
+
+      <!-- CASTRATION -->
+      <div class="calc-panel" id="calc-cast">
+        <div class="card">
+          <div class="field">
+            <div class="field-label">
+              <span>Testosterona sérica</span>
+            </div>
+            <div class="num-input-wrap">
+              <input type="number" inputmode="decimal" class="num-input" id="testoVal" placeholder="0" step="1" min="0">
+              <span class="num-unit" id="testoUnit">ng/dL</span>
+            </div>
+          </div>
+          <div class="field">
+            <div class="field-label">
+              <span>Unidades</span>
+            </div>
+            <div class="chips chips-2" id="testoUnitChips">
+              <button class="chip active" data-unit="ng">ng/dL</button>
+              <button class="chip" data-unit="nmol">nmol/L</button>
+            </div>
+          </div>
+        </div>
+        <div id="castResult"></div>
+        <div style="margin-top:14px;font-size:12px;color:var(--ink-4);line-height:1.5;padding:0 4px;">
+          Castración estándar regulatoria: &lt;50 ng/dL (1.7 nmol/L). Castración óptima EAU 2026: <strong>&lt;20 ng/dL (0.7 nmol/L)</strong> — mejor pronóstico en monoterapia ADT. Conversión: ng/dL × 0.0347 = nmol/L.
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ============================================ -->
+    <!-- PAGE 4: INFO                                 -->
+    <!-- ============================================ -->
+    <section class="page" id="page-info">
+      <h1 class="page-title">Información</h1>
+      <p class="page-sub">Sobre esta aplicación y las guías de referencia.</p>
+
+      <div class="disclaimer-card">
+        <div class="disclaimer-title">⚠ Aviso clínico</div>
+        <p class="disclaimer-text">
+          Herramienta de apoyo a la decisión. No sustituye al juicio clínico, la valoración multidisciplinar ni la consulta directa de las guías originales. Las recomendaciones son resúmenes; la indicación final depende de comorbilidad, expectativa de vida, preferencias del paciente y disponibilidad terapéutica local.
+        </p>
+      </div>
+
+      <div class="info-block">
+        <h2 class="info-block-title">Fuente</h2>
+        <p class="info-block-text">
+          <strong>EAU-EANM-ESTRO-ESUR-ISUP-SIOG Guidelines on Prostate Cancer 2026</strong> · Limited Update March 2026 · P. Cornford (Chair), D. Tilki (Vice-chair) et al.
+        </p>
+        <p class="info-block-text text-xs">
+          © European Association of Urology 2026
+        </p>
+      </div>
+
+      <div class="info-block">
+        <h2 class="info-block-title">Cómo usar</h2>
+        <p class="info-block-text">
+          <strong>Riesgo</strong> · introduce PSA, ISUP, cT y cN para clasificar según tabla 4.3 EAU. Salta directo a las recomendaciones de ese grupo.
+        </p>
+        <p class="info-block-text">
+          <strong>Tratamiento</strong> · navega los 10 escenarios clínicos clave, agrupados por modalidad (vigilancia, cirugía, RT, sistémico, soporte).
+        </p>
+        <p class="info-block-text">
+          <strong>Calculadoras</strong> · densidad PSA, PSA-doubling time (regresión sobre ln-PSA), conversor Gleason→ISUP y verificador de castración.
+        </p>
+      </div>
+
+      <div class="info-block">
+        <h2 class="info-block-title">Convenciones</h2>
+        <div class="tag-row" style="margin-top:0;">
+          <span class="tag primary">Strong</span>
+          <span class="tag" style="background:var(--paper-3);">Weak</span>
+          <span class="tag" style="background:var(--high-bg);color:var(--high);border-color:var(--high-bg);">Do not</span>
+        </div>
+        <p class="info-block-text" style="margin-top:14px;">
+          Strength rating según GRADE adaptado por EAU. "Strong" = recomendación firme. "Weak" = recomendación condicional/débil. "Do not" = se desaconseja.
+        </p>
+      </div>
+
+      <div class="info-block">
+        <h2 class="info-block-title">Cambios destacados 2026</h2>
+        <p class="info-block-text">
+          Revisión y adaptación de Tabla 4.3 (grupos de riesgo). Actualización de tratamiento de primera línea de la enfermedad metastásica hormonosensible (sección 6.6.8). Refinamiento de criterios de castración óptima (&lt;20 ng/dL).
+        </p>
+      </div>
+
+      <div style="margin-top:20px;text-align:center;font-size:11px;color:var(--ink-4);letter-spacing:0.04em;text-transform:uppercase;font-weight:600;">
+        v1.0 · Marzo 2026
+      </div>
+    </section>
+
+  </main>
+
+  <!-- BOTTOM NAVIGATION -->
+  <nav class="nav">
+    <div class="nav-inner">
+      <button class="nav-btn active" data-page="risk" data-title="Cáncer de próstata">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22s-8-4.5-8-11.5C4 6.36 7.36 3 11.5 3c1.74 0 3.41 0.81 4.5 2.09C17.09 3.81 18.76 3 20.5 3 22.64 3 24 4.36 24 6.5"/>
+          <path d="M12 22s-8-4.5-8-11.5C4 6.36 7.36 3 11.5 3c1.74 0 3.41.81 4.5 2.09C17.09 3.81 18.76 3 20.5 3"/>
+          <path d="M9 12l2 2 4-4" stroke-width="1.6"/>
+        </svg>
+        Riesgo
+      </button>
+      <button class="nav-btn" data-page="treatment" data-title="Tratamiento">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="8" width="18" height="12" rx="2"/>
+          <path d="M3 12h18M8 8V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v3"/>
+          <path d="M12 12v4M10 14h4"/>
+        </svg>
+        Tratamiento
+      </button>
+      <button class="nav-btn" data-page="calc" data-title="Calculadoras">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="4" y="3" width="16" height="18" rx="2"/>
+          <path d="M8 7h8M8 11h2M12 11h2M16 11h.01M8 15h2M12 15h2M16 15h.01M8 19h2M12 19h2M16 19h.01"/>
+        </svg>
+        Calculadoras
+      </button>
+      <button class="nav-btn" data-page="info" data-title="Información">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="9"/>
+          <path d="M12 8h.01M11 12h1v5h1"/>
+        </svg>
+        Info
+      </button>
+    </div>
+  </nav>
+
+</div>
+
+<!-- MODALS -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModalOnBg(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-handle"></div>
+    <h3 class="modal-title" id="modalTitle"></h3>
+    <div class="modal-body" id="modalBody"></div>
+    <button class="modal-close" onclick="closeModal()">Entendido</button>
+  </div>
+</div>
+
+
+<script>
+/* =====================================================
+   EAU 2026 PROSTATE CANCER · APP LOGIC
+   ===================================================== */
+
+/* ---------- STATE ---------- */
+const state = {
+  risk: { psa: null, isup: null, cT: null, cN: null },
+  stage: 'low',
+  calc: 'density',
+  testoUnit: 'ng',
+  psaEntries: [
+    { date: '', psa: '' },
+    { date: '', psa: '' },
+    { date: '', psa: '' }
+  ],
+  gleason: { primary: null, secondary: null }
+};
+
+/* ---------- TAB NAVIGATION ---------- */
+document.querySelectorAll('.nav-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const page = btn.dataset.page;
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('page-' + page).classList.add('active');
+    document.getElementById('headerTitle').textContent = btn.dataset.title;
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  });
+});
+
+/* =====================================================
+   1. RISK CLASSIFIER
+   ===================================================== */
+
+function setupChips(containerId, key, type) {
+  document.querySelectorAll(`#${containerId} .chip`).forEach(chip => {
+    chip.addEventListener('click', () => {
+      document.querySelectorAll(`#${containerId} .chip`).forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+      const value = chip.dataset[type];
+      state.risk[key] = isNaN(parseInt(value)) ? value : parseInt(value);
+      updateRiskResult();
+    });
+  });
+}
+setupChips('isupChips', 'isup', 'isup');
+setupChips('ctChips', 'cT', 'ct');
+setupChips('cnChips', 'cN', 'cn');
+
+document.getElementById('psaInput').addEventListener('input', e => {
+  const v = parseFloat(e.target.value);
+  state.risk.psa = isNaN(v) ? null : v;
+  updateRiskResult();
+});
+
+/* EAU 2026 Table 4.3 logic */
+function classifyRisk(r) {
+  const { psa, isup, cT, cN } = r;
+  if (psa === null || isup === null || cT === null || cN === null) return null;
+
+  // Locally advanced: cT3-4 OR cN+ — overrides everything
+  if (cT >= 3 || cN >= 1) {
+    return {
+      key: 'advanced',
+      name: 'Localmente avanzado',
+      band: 'risk-advanced',
+      criteria: cN >= 1 ? `cN1 (cualquier T, cualquier ISUP, cualquier PSA)` : `cT${cT} (cualquier ISUP, cualquier PSA)`,
+      stageKey: cN >= 1 ? 'cN1' : 'advanced'
+    };
+  }
+
+  // High risk (cT1-2): ISUP 4-5 OR PSA >20
+  if (isup >= 4 || psa > 20) {
+    const reason = [];
+    if (isup >= 4) reason.push(`ISUP ${isup}`);
+    if (psa > 20) reason.push(`PSA ${psa.toFixed(1)} >20 ng/mL`);
+    return {
+      key: 'high',
+      name: 'Alto riesgo',
+      band: 'risk-high',
+      criteria: reason.join(' · ') + ` · cT${cT}`,
+      stageKey: 'high'
+    };
+  }
+
+  // Low risk: ISUP 1 + PSA <10 + cT1-2
+  if (isup === 1 && psa < 10) {
+    return {
+      key: 'low',
+      name: 'Bajo riesgo',
+      band: 'risk-low',
+      criteria: `ISUP 1 · PSA ${psa.toFixed(1)} <10 · cT${cT}`,
+      stageKey: 'low'
+    };
+  }
+
+  // Intermediate
+  // Favourable: ISUP 2 + PSA<10 + cT1-2 OR ISUP 1 + PSA 10-20 + cT1-2
+  // Unfavourable: ISUP 2 + PSA 10-20 + cT1-2 OR ISUP 3 + cT1-2
+  if (isup === 3) {
+    return {
+      key: 'int-unfav',
+      name: 'Intermedio desfavorable',
+      band: 'risk-unfav',
+      criteria: `ISUP 3 · PSA ${psa.toFixed(1)} · cT${cT}`,
+      stageKey: 'int-unfav'
+    };
+  }
+  if (isup === 2 && psa >= 10 && psa <= 20) {
+    return {
+      key: 'int-unfav',
+      name: 'Intermedio desfavorable',
+      band: 'risk-unfav',
+      criteria: `ISUP 2 · PSA ${psa.toFixed(1)} (10-20) · cT${cT}`,
+      stageKey: 'int-unfav'
+    };
+  }
+  if (isup === 2 && psa < 10) {
+    return {
+      key: 'int-fav',
+      name: 'Intermedio favorable',
+      band: 'risk-fav',
+      criteria: `ISUP 2 · PSA ${psa.toFixed(1)} <10 · cT${cT}`,
+      stageKey: 'int-fav'
+    };
+  }
+  if (isup === 1 && psa >= 10 && psa <= 20) {
+    return {
+      key: 'int-fav',
+      name: 'Intermedio favorable',
+      band: 'risk-fav',
+      criteria: `ISUP 1 · PSA ${psa.toFixed(1)} (10-20) · cT${cT}`,
+      stageKey: 'int-fav'
+    };
+  }
+
+  return null;
+}
+
+function updateRiskResult() {
+  const result = classifyRisk(state.risk);
+  const el = document.getElementById('riskResult');
+  if (!result) {
+    el.innerHTML = `
+      <div class="risk-empty">
+        <div class="risk-empty-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/>
+          </svg>
+        </div>
+        Completa los 4 parámetros para calcular el grupo de riesgo
+      </div>`;
+    return;
+  }
+  el.innerHTML = `
+    <div class="risk-banner ${result.band}">
+      <div class="risk-banner-label">Grupo EAU</div>
+      <div class="risk-banner-name">${result.name}</div>
+      <div class="risk-banner-criteria">${result.criteria}</div>
+    </div>
+    <div class="risk-actions">
+      <div class="risk-actions-title">Recomendaciones aplicables</div>
+      <button class="risk-action-btn" onclick="goToStage('${result.stageKey}')">
+        Ver tratamiento
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </button>
+    </div>`;
+}
+
+function goToStage(stageKey) {
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelector('.nav-btn[data-page="treatment"]').classList.add('active');
+  document.getElementById('page-treatment').classList.add('active');
+  document.getElementById('headerTitle').textContent = 'Tratamiento';
+  selectStage(stageKey);
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
+
+
+/* =====================================================
+   2. TREATMENT NAVIGATOR - EAU 2026 RECOMMENDATIONS
+   ===================================================== */
+
+const treatmentData = {
+  'low': {
+    eyebrow: 'Localizado · bajo riesgo',
+    title: 'ISUP 1 · PSA <10 ng/mL · cT1-2',
+    desc: 'Riesgo de progresión muy bajo. Prioridad: evitar sobretratamiento. Active surveillance es el estándar en pacientes con expectativa de vida >10 años.',
+    groups: [
+      { title: 'Manejo expectante', icon: 'eye', items: [
+        { s: 'strong', t: '<strong>Watchful waiting</strong> en pacientes con expectativa de vida <10 años.' },
+        { s: 'strong', t: '<strong>Active surveillance</strong> en pacientes con expectativa de vida >10 años y enfermedad de bajo riesgo.' }
+      ]},
+      { title: 'Otros tratamientos', icon: 'shield', items: [
+        { s: 'do-not', t: 'No ofrecer tratamiento de glándula completa (RP, RT) ni terapia focal fuera de ensayos clínicos — alto riesgo de sobretratamiento.' }
+      ]}
+    ]
+  },
+
+  'int-fav': {
+    eyebrow: 'Localizado · intermedio favorable',
+    title: 'ISUP 2 + PSA <10 · ó · ISUP 1 + PSA 10-20',
+    desc: 'Categoría heterogénea. Algunos pacientes pueden ser candidatos a active surveillance. Si tratamiento radical: opciones múltiples con o sin ADT corto.',
+    groups: [
+      { title: 'Manejo expectante', icon: 'eye', items: [
+        { s: 'strong', t: '<strong>Watchful waiting</strong> en asintomáticos con expectativa de vida <10 años.' },
+        { s: 'weak', t: '<strong>Active surveillance</strong> en pacientes seleccionados con ISUP 2: <10% patrón 4, PSA <10, ≤cT2a, baja extensión en imagen y biopsia (≤3 cilindros con ISUP 2 y ≤50% afectación/cilindro). Aceptar mayor riesgo de progresión metastásica.' }
+      ]},
+      { title: 'Cirugía', icon: 'scalpel', items: [
+        { s: 'strong', t: '<strong>Prostatectomía radical</strong> en pacientes con expectativa de vida >10 años.' },
+        { s: 'strong', t: 'Cirugía con preservación de bandeletas en lados con bajo riesgo de extensión extracapsular.' }
+      ]},
+      { title: 'Radioterapia', icon: 'beam', items: [
+        { s: 'strong', t: '<strong>LDR braquiterapia</strong> en pacientes con buena función urinaria y enfermedad NCCN-favorable.' },
+        { s: 'strong', t: '<strong>IMRT/VMAT + IGRT</strong> 76-78 Gy ó hipofraccionamiento moderado (60 Gy/20 fx en 4 sem ó 70 Gy/28 fx en 6 sem) <strong>+ ADT corto</strong> (4-6 meses).' },
+        { s: 'weak', t: '<strong>Ultrahipofraccionamiento/SBRT</strong> 36.25 Gy (40 Gy próstata) en 5 fx ó 42.7 Gy en 7 fx (días alternos) en intermedio favorable, valorando función urinaria.' },
+        { s: 'weak', t: 'Boost focal sobre lesión dominante en RM si se usa IMRT/IGRT convencional (1.8-2.0 Gy/fx), respetando órganos en riesgo.' }
+      ]},
+      { title: 'Otros tratamientos', icon: 'shield', items: [
+        { s: 'strong', t: 'Crioterapia, HIFU u otras terapias focales solo dentro de ensayos clínicos o registros.' },
+        { s: 'weak', t: 'No ofrecer ADT en monoterapia a asintomáticos no candidatos a tratamiento local.' }
+      ]}
+    ]
+  },
+
+  'int-unfav': {
+    eyebrow: 'Localizado · intermedio desfavorable',
+    title: 'ISUP 2 + PSA 10-20 · ó · ISUP 3',
+    desc: 'Mayor riesgo que el favorable. Active surveillance NO indicada. Tratamiento multimodal habitualmente con ADT corto añadido a RT, o RP con posible terapia adyuvante.',
+    groups: [
+      { title: 'Manejo expectante', icon: 'eye', items: [
+        { s: 'strong', t: '<strong>Watchful waiting</strong> en asintomáticos con expectativa de vida <10 años.' },
+        { s: 'strong', t: '<strong>Excluir AS</strong> en pacientes con ISUP 3.' }
+      ]},
+      { title: 'Cirugía', icon: 'scalpel', items: [
+        { s: 'strong', t: '<strong>Prostatectomía radical</strong> en expectativa de vida >10 años.' },
+        { s: 'strong', t: 'Preservación de bandeletas en lados con bajo riesgo de extensión extracapsular.' }
+      ]},
+      { title: 'Radioterapia', icon: 'beam', items: [
+        { s: 'strong', t: '<strong>IMRT/VMAT + IGRT</strong> 76-78 Gy ó hipofraccionamiento moderado <strong>+ ADT corto</strong> (4-6 meses).' },
+        { s: 'weak', t: '<strong>Boost de braquiterapia LDR ó HDR + IMRT/VMAT/IGRT + ADT corto</strong> (4-6 m) en NCCN-desfavorable con buena función urinaria. Avisar al paciente del aumento de toxicidad GU a largo plazo.' },
+        { s: 'weak', t: 'Boost focal sobre lesión dominante en RM con IMRT convencional, respetando órganos en riesgo.' }
+      ]},
+      { title: 'Otros tratamientos', icon: 'shield', items: [
+        { s: 'strong', t: 'No ofrecer terapia ablativa de glándula completa o focal fuera de ensayo.' },
+        { s: 'weak', t: 'No ofrecer ADT monoterapia a asintomáticos no candidatos a tratamiento local.' }
+      ]}
+    ]
+  },
+
+  'high': {
+    eyebrow: 'Localizado · alto riesgo',
+    title: 'ISUP 4-5 · ó · PSA >20 ng/mL · cT1-2 cN0',
+    desc: 'Alto riesgo de fallo bioquímico, metástasis y muerte. Tratamiento multimodal obligado. ADT largo si RT, posible STAMPEDE-tipo intensificación con ARPI.',
+    groups: [
+      { title: 'Manejo expectante', icon: 'eye', items: [
+        { s: 'strong', t: '<strong>Watchful waiting</strong> en asintomáticos con expectativa de vida <10 años.' }
+      ]},
+      { title: 'Cirugía', icon: 'scalpel', items: [
+        { s: 'strong', t: '<strong>Prostatectomía radical</strong> en pacientes seleccionados (volumen tumoral bajo, no fijación a pared pélvica, no invasión de esfínter uretral).' },
+        { s: 'strong', t: '<strong>Linfadenectomía pélvica extendida (ePLND)</strong> obligada cuando se realiza disección ganglionar.' },
+        { s: 'strong', t: 'No realizar análisis intraoperatorio por congelación de ganglios para decidir continuar o abandonar la cirugía.' },
+        { s: 'do-not', t: 'No usar ADT neoadyuvante antes de RP.' }
+      ]},
+      { title: 'Radioterapia', icon: 'beam', items: [
+        { s: 'strong', t: '<strong>IMRT/VMAT + IGRT</strong> 76-78 Gy ó hipofraccionamiento moderado <strong>+ ADT largo</strong> (2-3 años).' },
+        { s: 'strong', t: 'Boost focal sobre lesión dominante en RM con IMRT/IGRT normofraccionado, respetando órganos en riesgo.' },
+        { s: 'weak', t: 'IMRT/VMAT + IGRT con boost de braquiterapia (HDR ó LDR) en pacientes con buena función urinaria + ADT largo (2-3 años).' }
+      ]},
+      { title: 'Sistémico', icon: 'pill', items: [
+        { s: 'weak', t: 'Considerar añadir <strong>abiraterona</strong> a ADT + RT en muy alto riesgo según STAMPEDE (off-label, no licencia EMA específica).' }
+      ]},
+      { title: 'Otros tratamientos', icon: 'shield', items: [
+        { s: 'strong', t: 'No ofrecer terapia ablativa de glándula completa ni focal.' },
+        { s: 'strong', t: 'ADT monoterapia <strong>solo</strong> si paciente no quiere/no puede recibir tratamiento local Y tiene PSA-DT <12 m Y (PSA >50 ó tumor pobremente diferenciado).' }
+      ]}
+    ]
+  },
+
+  'advanced': {
+    eyebrow: 'Localmente avanzado',
+    title: 'cT3-T4 cN0 M0',
+    desc: 'Sin evidencia de alto nivel para definir la mejor opción. Combinación local + sistémica si el paciente lo tolera. Solo hay ECA para EBRT.',
+    groups: [
+      { title: 'Cirugía', icon: 'scalpel', items: [
+        { s: 'weak', t: '<strong>Prostatectomía radical</strong> como parte de tratamiento multimodal en pacientes seleccionados (suele requerir RT adyuvante/de rescate o ADT).' },
+        { s: 'strong', t: '<strong>ePLND</strong> en quien se opera. No abandonar la cirugía si se sospechan ganglios positivos durante la RP.' }
+      ]},
+      { title: 'Radioterapia', icon: 'beam', items: [
+        { s: 'strong', t: '<strong>IMRT/VMAT + IGRT</strong> sobre próstata <strong>+ ADT largo</strong> (2-3 años) — combinación estándar.' },
+        { s: 'weak', t: 'Considerar añadir <strong>abiraterona</strong> a ADT + RT (régimen STAMPEDE) en pacientes con varios factores de mal pronóstico.' }
+      ]},
+      { title: 'Otros tratamientos', icon: 'shield', items: [
+        { s: 'strong', t: 'ADT monoterapia <strong>solo</strong> si paciente no quiere/puede tratamiento local Y PSA-DT <12 m Y (PSA >50 ó tumor pobremente diferenciado).' }
+      ]}
+    ]
+  },
+
+  'cN1': {
+    eyebrow: 'Localmente avanzado · cN1 M0',
+    title: 'Ganglios pélvicos clínicamente positivos · sin metástasis óseas/viscerales',
+    desc: 'Entidad solapada entre tratamiento local y sistémico. Alto riesgo de metástasis y muerte. RT pélvica + ADT largo es el estándar; RP+ePLND posible en seleccionados.',
+    groups: [
+      { title: 'Cirugía', icon: 'scalpel', items: [
+        { s: 'weak', t: '<strong>Prostatectomía radical + ePLND</strong> en seleccionados como parte de estrategia multimodal.' }
+      ]},
+      { title: 'Radioterapia', icon: 'beam', items: [
+        { s: 'strong', t: '<strong>RT prostática + RT pélvica</strong> con campo extendido <strong>+ ADT largo</strong> (al menos 2-3 años).' }
+      ]},
+      { title: 'Sistémico', icon: 'pill', items: [
+        { s: 'weak', t: 'Considerar intensificación con <strong>abiraterona</strong> añadida a ADT + RT (STAMPEDE arm G).' }
+      ]},
+      { title: 'Imagen', icon: 'scan', items: [
+        { s: 'weak', t: 'Considerar <strong>PSMA-PET/CT</strong> previo al tratamiento radical para mejorar la estadificación.' }
+      ]}
+    ]
+  },
+
+  'mhspc': {
+    eyebrow: 'Metastásico hormonosensible (mHSPC)',
+    title: 'M1 hormonosensible · de novo o progresión post-tratamiento radical',
+    desc: 'Mediana de supervivencia ~50 meses (sincrónica). Estándar: ADT + intensificación. NUNCA monoterapia ADT en pacientes aptos para combinación.',
+    groups: [
+      { title: 'General', icon: 'team', items: [
+        { s: 'strong', t: 'Discutir todos los pacientes en <strong>comité multidisciplinar</strong>.' },
+        { s: 'strong', t: 'ADT inmediata para paliar síntomas y reducir complicaciones (compresión medular, fracturas patológicas, obstrucción ureteral).' },
+        { s: 'strong', t: 'En riesgo de complicaciones inminentes (compresión medular, obstrucción de salida vesical): <strong>antagonista LHRH</strong> u <strong>orquiectomía</strong>.' },
+        { s: 'weak', t: 'Antagonista AR de generación antigua corto plazo al iniciar agonista LHRH para evitar flare-up.' },
+        { s: 'do-not', t: 'No usar antiandrógenos en monoterapia.' },
+        { s: 'do-not', t: 'No usar ADT en monoterapia si no hay contraindicaciones, expectativa de vida ≥1 año y el paciente acepta más efectos adversos.' }
+      ]},
+      { title: 'Doblete (ADT + ARPI)', icon: 'pill', items: [
+        { s: 'strong', t: '<strong>ADT + abiraterona/prednisona</strong> ó <strong>+ apalutamida</strong> ó <strong>+ enzalutamida</strong> ó <strong>+ rezvilutamida</strong> en pacientes aptos.' },
+        { s: 'weak', t: '<strong>ADT + darolutamida</strong> en pacientes aptos.' }
+      ]},
+      { title: 'Triplete (ADT + docetaxel + ARPI)', icon: 'pill', items: [
+        { s: 'strong', t: '<strong>Docetaxel solo en combinación</strong> con ADT + abiraterona ó ADT + darolutamida (no docetaxel solo) en pacientes aptos para quimioterapia.' }
+      ]},
+      { title: 'Test molecular', icon: 'dna', items: [
+        { s: 'weak', t: 'Test germinal/somático de alteraciones <strong>HRR</strong> — pueden beneficiarse de añadir <strong>niraparib</strong> a ADT + abiraterona.' }
+      ]},
+      { title: 'Tratamiento del primario', icon: 'beam', items: [
+        { s: 'strong', t: '<strong>RT prostática</strong> (hasta equivalente 72 Gy/2 Gy fx) + ADT en M1 de novo con <strong>bajo volumen</strong> según criterios CHAARTED.' },
+        { s: 'do-not', t: 'No combinar ADT con cirugía en M1 fuera de ensayos.' },
+        { s: 'strong', t: 'Tratamiento dirigido a metástasis (MDT) solo en ensayos clínicos o estudios prospectivos bien diseñados.' }
+      ]},
+      { title: 'Soporte óseo', icon: 'bone', items: [
+        { s: 'strong', t: 'Valorar factores de riesgo de osteoporosis y realizar <strong>DEXA</strong> al iniciar ADT prolongada.' },
+        { s: 'strong', t: 'Protección ósea (bifosfonatos/denosumab) para prevenir fracturas en quien recibe combinación.' },
+        { s: 'strong', t: 'Suplementación de calcio + vitamina D al prescribir denosumab o bifosfonatos. Monitorizar calcio sérico.' },
+        { s: 'strong', t: 'Tratar metástasis óseas dolorosas precozmente (RT paliativa + analgesia).' },
+        { s: 'strong', t: 'Compresión medular: corticoides altas dosis inmediatos + valorar cirugía. RT si cirugía no apropiada.' }
+      ]}
+    ]
+  },
+
+  'nmcrpc': {
+    eyebrow: 'Castración-resistente NO metastásico (nmCRPC)',
+    title: 'M0 con testosterona <50 ng/dL + progresión bioquímica · imagen convencional negativa',
+    desc: 'Entidad definida en la era previa al PSMA-PET. Pacientes de alto riesgo (PSA-DT ≤10 m) se benefician de intensificación con ARPI.',
+    groups: [
+      { title: 'Definición y evaluación', icon: 'scan', items: [
+        { s: 'strong', t: 'Confirmar testosterona <50 ng/dL antes del diagnóstico de CRPC.' },
+        { s: 'weak', t: 'En PSA ≥2 ng/mL: bone scan + TC. Si negativos, repetir con PSA ≥5 y tras cada doblaje (RADAR group).' }
+      ]},
+      { title: 'Intensificación (PSA-DT ≤10 meses)', icon: 'pill', items: [
+        { s: 'strong', t: '<strong>Apalutamida</strong> añadida a ADT (SPARTAN) — beneficio en MFS y OS.' },
+        { s: 'strong', t: '<strong>Darolutamida</strong> añadida a ADT (ARAMIS) — preferible si hay riesgo neurológico/anciano (no atraviesa BHE).' },
+        { s: 'strong', t: '<strong>Enzalutamida</strong> añadida a ADT (PROSPER) — beneficio en MFS y OS.' }
+      ]},
+      { title: 'Soporte', icon: 'bone', items: [
+        { s: 'strong', t: 'Continuar ADT durante todas las líneas. Monitorizar AEs por tratamiento prolongado en pacientes asintomáticos.' }
+      ]}
+    ]
+  },
+
+  'mcrpc-1l': {
+    eyebrow: 'mCRPC · primera línea',
+    title: 'Castración-resistente con metástasis radiológicas',
+    desc: 'Selección basada en: tratamientos previos para mHSPC, PS, síntomas, comorbilidades, localización/extensión, perfil genómico y preferencia.',
+    groups: [
+      { title: 'General', icon: 'team', items: [
+        { s: 'strong', t: 'Manejo en <strong>comité multidisciplinar</strong>.' },
+        { s: 'strong', t: 'Tratar con agentes que prolonguen la supervivencia.' },
+        { s: 'strong', t: 'Test molecular germinal y/o somático + MMR/MSI si no se ha hecho previamente.' },
+        { s: 'weak', t: 'Evitar el secuenciado ARPI → ARPI.' }
+      ]},
+      { title: 'Si NO recibió ARPI en mHSPC', icon: 'pill', items: [
+        { s: 'strong', t: '<strong>Abiraterona/prednisona</strong> ó <strong>enzalutamida</strong> en monoterapia.' },
+        { s: 'strong', t: '<strong>Abiraterona + olaparib</strong> en pacientes con mutación HRR ó BRCA, aptos para ambos.' },
+        { s: 'strong', t: '<strong>Abiraterona + niraparib</strong> en pacientes con mutación BRCA, aptos para ambos.' },
+        { s: 'strong', t: '<strong>Enzalutamida + talazoparib</strong> en mutación HRR, aptos para ambos.' },
+        { s: 'weak', t: '<strong>Enzalutamida + talazoparib</strong> también en pacientes sin mutación HRR conocida testados, dispuestos a asumir más toxicidad.' }
+      ]},
+      { title: 'Quimioterapia', icon: 'pill', items: [
+        { s: 'strong', t: '<strong>Docetaxel</strong> 75 mg/m² cada 3 semanas en candidatos a citostático naïve a quimioterapia.' },
+        { s: 'strong', t: 'Ofrecer quimioterapia a pacientes ya tratados con ARPI.' }
+      ]},
+      { title: 'Radiofármacos / Inmunoterapia', icon: 'beam', items: [
+        { s: 'strong', t: '<strong>Enzalutamida + radium-223</strong> en pacientes asintomáticos/leves con metástasis óseas SIN viscerales.' },
+        { s: 'strong', t: '<strong>Sipuleucel-T</strong> (donde esté disponible) en mCRPC asintomático/mínimamente sintomático.' }
+      ]},
+      { title: 'Soporte óseo', icon: 'bone', items: [
+        { s: 'strong', t: '<strong>Denosumab</strong> ó <strong>ácido zoledrónico</strong> para prevenir SREs en metástasis óseas.' },
+        { s: 'strong', t: 'Calcio + vitamina D obligatorios. Monitorizar calcio.' }
+      ]}
+    ]
+  },
+
+  'mcrpc-2l': {
+    eyebrow: 'mCRPC · ≥2ª línea',
+    title: 'Progresión post-docetaxel y/o post-ARPI',
+    desc: 'Decisión basada en PS, tratamientos previos, síntomas, perfil genómico, extensión y preferencia. PSMA-PET clave para 177Lu-PSMA.',
+    groups: [
+      { title: 'Post-docetaxel', icon: 'pill', items: [
+        { s: 'strong', t: '<strong>Cabazitaxel</strong> en pretratados con docetaxel.' },
+        { s: 'strong', t: '<strong>Cabazitaxel</strong> preferido si progresión <12 meses tras abiraterona/enzalutamida en mCRPC.' },
+        { s: 'strong', t: '<strong>Abiraterona</strong> ó <strong>enzalutamida</strong> si no recibidas previamente.' },
+        { s: 'strong', t: '<strong>Radium-223</strong> en metástasis óseas sintomáticas sin viscerales.' },
+        { s: 'strong', t: '<strong>Olaparib</strong> en alteraciones HRR (BRCA1/2 prioritario).' }
+      ]},
+      { title: 'Post-ARPI (sin docetaxel previo)', icon: 'pill', items: [
+        { s: 'strong', t: '<strong>Olaparib</strong> ó <strong>rucaparib</strong> en pacientes con HRR (post-ARPI).' },
+        { s: 'weak', t: '<strong>177Lu-PSMA-617</strong> en pretratados con ARPI con ≥1 lesión altamente PSMA-ávida (>uptake hepático), si no aptos para docetaxel.' }
+      ]},
+      { title: 'Post-docetaxel + post-ARPI', icon: 'beam', items: [
+        { s: 'strong', t: '<strong>177Lu-PSMA-617</strong> en pretratados ARPI + taxano con ≥1 lesión altamente PSMA-ávida y sin metástasis no-PSMA-ávidas relevantes.' }
+      ]},
+      { title: 'PARP inhibidores', icon: 'dna', items: [
+        { s: 'strong', t: 'PARP en monoterapia en mCRPC pretratados con mutaciones relevantes en genes de reparación del DNA.' }
+      ]},
+      { title: 'Soporte sintomático', icon: 'bone', items: [
+        { s: 'strong', t: 'RT paliativa precoz en metástasis óseas dolorosas + analgesia adecuada.' },
+        { s: 'strong', t: 'Compresión medular: corticoides altas dosis + valorar cirugía + RT.' }
+      ]}
+    ]
+  }
+};
+
+const groupIcons = {
+  eye: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+  scalpel: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="m13 19 6-6"/><path d="m16 16 4 4"/><path d="m19 21 2-2"/></svg>',
+  beam: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 1v6M12 17v6M4.22 4.22l4.24 4.24M15.54 15.54l4.24 4.24M1 12h6M17 12h6M4.22 19.78l4.24-4.24M15.54 8.46l4.24-4.24"/></svg>',
+  pill: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 20.5 21 10a4.95 4.95 0 0 0-7-7L3.5 13.5a4.95 4.95 0 0 0 7 7Z"/><path d="m8.5 8.5 7 7"/></svg>',
+  shield: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
+  team: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+  dna: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 22s.5-4.5 4-7 7-3 7-3M22 2s-.5 4.5-4 7-7 3-7 3"/><path d="M2 2s4.5.5 7 4 3 7 3 7M22 22s-4.5-.5-7-4-3-7-3-7"/></svg>',
+  scan: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/></svg>',
+  bone: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 10c.7-.7 1.69-.99 2.4-1.69A2.5 2.5 0 0 0 18 4.06a2.5 2.5 0 0 0-4.5-1.79c-.74-.78-2-.78-2.74 0A2.5 2.5 0 0 0 6 4.06a2.5 2.5 0 0 0 1.6 4.25c.7.7 1.69.99 2.4 1.69l-2.7 2.7c-.7-.7-1.69-.99-2.4-1.69A2.5 2.5 0 0 0 4 13.94 2.5 2.5 0 0 0 5.5 18a2.5 2.5 0 0 0 4.5 1.79c.74.78 2 .78 2.74 0A2.5 2.5 0 0 0 17 18a2.5 2.5 0 0 0-1.6-4.25c-.7-.7-1.69-.99-2.4-1.69L15.7 9.36"/></svg>'
+};
+
+function selectStage(stageKey) {
+  state.stage = stageKey;
+  document.querySelectorAll('.stage-pill').forEach(p => {
+    p.classList.toggle('active', p.dataset.stage === stageKey);
+    if (p.dataset.stage === stageKey) {
+      // Center the active pill in scroll
+      setTimeout(() => p.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }), 50);
+    }
+  });
+  renderStageContent();
+}
+
+function renderStageContent() {
+  const data = treatmentData[state.stage];
+  if (!data) return;
+  const el = document.getElementById('stageContent');
+  let html = `
+    <div class="stage-header">
+      <div class="stage-header-eyebrow">${data.eyebrow}</div>
+      <h2 class="stage-header-title">${data.title}</h2>
+      <p class="stage-header-desc">${data.desc}</p>
+    </div>
+  `;
+  data.groups.forEach(group => {
+    html += `
+      <div class="rec-group">
+        <div class="rec-group-title">
+          <span class="rec-group-icon">${groupIcons[group.icon] || ''}</span>
+          ${group.title}
+        </div>
+    `;
+    group.items.forEach(item => {
+      const sLabel = item.s === 'do-not' ? 'Do not' : (item.s === 'strong' ? 'Strong' : 'Weak');
+      html += `
+        <div class="rec-item">
+          <span class="rec-strength ${item.s === 'do-not' ? 'do-not' : item.s}">${sLabel}</span>
+          <div class="rec-text">${item.t}</div>
+        </div>
+      `;
+    });
+    html += `</div>`;
+  });
+  el.innerHTML = html;
+}
+
+document.querySelectorAll('.stage-pill').forEach(p => {
+  p.addEventListener('click', () => selectStage(p.dataset.stage));
+});
+renderStageContent();
+
+
+/* =====================================================
+   3. CALCULATORS
+   ===================================================== */
+
+/* Calc tabs */
+document.querySelectorAll('.calc-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    const target = tab.dataset.calc;
+    document.querySelectorAll('.calc-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.calc-panel').forEach(p => p.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById('calc-' + target).classList.add('active');
+    state.calc = target;
+  });
+});
+
+/* ---------- 3a. PSA DENSITY ---------- */
+function calcDensity() {
+  const psa = parseFloat(document.getElementById('dPsa').value);
+  const vol = parseFloat(document.getElementById('dVol').value);
+  const el = document.getElementById('densityResult');
+  if (isNaN(psa) || isNaN(vol) || vol <= 0) {
+    el.innerHTML = `
+      <div class="calc-empty">
+        Introduce PSA y volumen prostático para calcular la densidad
+      </div>`;
+    return;
+  }
+  const d = psa / vol;
+  let interp = '';
+  let band = '';
+  if (d < 0.10) {
+    interp = '<strong>Muy baja sospecha</strong> de cáncer clínicamente significativo. ~3% de csPCa según la literatura.';
+    band = 'low';
+  } else if (d < 0.15) {
+    interp = '<strong>Zona intermedia-baja.</strong> Considerar otros factores (PI-RADS, historia familiar). En PI-RADS 1-2 el riesgo de csPCa sigue siendo bajo.';
+    band = 'fav';
+  } else if (d < 0.20) {
+    interp = '<strong>Sospecha intermedia-alta.</strong> Punto de corte clásico 0.15 ng/mL/cc para considerar biopsia incluso con RM negativa en sospecha clínica.';
+    band = 'unfav';
+  } else {
+    interp = '<strong>Alta probabilidad</strong> de cáncer clínicamente significativo (~18% csPCa). Biopsia indicada salvo contraindicación.';
+    band = 'high';
+  }
+  const colors = {
+    low: '#3F6B4F', fav: '#946F2B', unfav: '#A36029', high: '#8B3A2E'
+  };
+  el.innerHTML = `
+    <div class="calc-result" style="background:${colors[band]};">
+      <div class="calc-result-label">Densidad PSA</div>
+      <div class="calc-result-value">${d.toFixed(3)}<span class="calc-result-unit"> ng/mL/cc</span></div>
+      <div class="calc-interp">${interp}</div>
+    </div>
+  `;
+}
+document.getElementById('dPsa').addEventListener('input', calcDensity);
+document.getElementById('dVol').addEventListener('input', calcDensity);
+
+/* ---------- 3b. PSA DOUBLING TIME ---------- */
+function renderPsaEntries() {
+  const c = document.getElementById('psaEntries');
+  c.innerHTML = '';
+  state.psaEntries.forEach((e, i) => {
+    const row = document.createElement('div');
+    row.className = 'psa-entry';
+    row.innerHTML = `
+      <input type="date" data-i="${i}" data-f="date" value="${e.date}">
+      <input type="number" inputmode="decimal" placeholder="PSA" step="0.01" min="0" data-i="${i}" data-f="psa" value="${e.psa}">
+      <button class="psa-remove" data-i="${i}" aria-label="Eliminar">×</button>
+    `;
+    c.appendChild(row);
+  });
+  // listeners
+  c.querySelectorAll('input').forEach(input => {
+    input.addEventListener('input', e => {
+      const i = parseInt(e.target.dataset.i);
+      const f = e.target.dataset.f;
+      state.psaEntries[i][f] = e.target.value;
+      calcPsaDt();
+    });
+  });
+  c.querySelectorAll('.psa-remove').forEach(btn => {
+    btn.addEventListener('click', e => {
+      const i = parseInt(e.currentTarget.dataset.i);
+      if (state.psaEntries.length > 2) {
+        state.psaEntries.splice(i, 1);
+        renderPsaEntries();
+        calcPsaDt();
+      }
+    });
+  });
+}
+document.getElementById('psaAdd').addEventListener('click', () => {
+  state.psaEntries.push({ date: '', psa: '' });
+  renderPsaEntries();
+});
+renderPsaEntries();
+
+function calcPsaDt() {
+  const valid = state.psaEntries.filter(e => e.date && e.psa && parseFloat(e.psa) > 0);
+  const el = document.getElementById('psadtResult');
+  if (valid.length < 2) {
+    el.innerHTML = `<div class="calc-empty">Introduce al menos <strong style="color:var(--ink);">2 valores</strong> con fecha y PSA &gt;0 (recomendado 3+)</div>`;
+    return;
+  }
+  // Linear regression of ln(PSA) vs time (in months from earliest date)
+  const sorted = valid.slice().sort((a,b) => new Date(a.date) - new Date(b.date));
+  const t0 = new Date(sorted[0].date).getTime();
+  const points = sorted.map(e => ({
+    x: (new Date(e.date).getTime() - t0) / (1000 * 60 * 60 * 24 * 30.4375),  // months
+    y: Math.log(parseFloat(e.psa))
+  }));
+  const n = points.length;
+  const sumX = points.reduce((s,p) => s + p.x, 0);
+  const sumY = points.reduce((s,p) => s + p.y, 0);
+  const sumXY = points.reduce((s,p) => s + p.x * p.y, 0);
+  const sumX2 = points.reduce((s,p) => s + p.x * p.x, 0);
+  const denom = n * sumX2 - sumX * sumX;
+  if (denom === 0) {
+    el.innerHTML = `<div class="calc-empty">Las fechas deben ser diferentes para calcular el doubling time</div>`;
+    return;
+  }
+  const slope = (n * sumXY - sumX * sumY) / denom;  // ln(PSA) per month
+
+  let resultHtml = '';
+  let bg = '#14171a';
+  let interp = '';
+
+  if (slope <= 0) {
+    bg = '#3F6B4F';
+    interp = '<strong>PSA estable o descendente.</strong> No hay duplicación detectable con estos valores. Reevaluar tendencia con seguimiento.';
+    resultHtml = `
+      <div class="calc-result" style="background:${bg};">
+        <div class="calc-result-label">PSA Doubling Time</div>
+        <div class="calc-result-value">—<span class="calc-result-unit"> sin doblaje</span></div>
+        <div class="calc-interp">${interp}</div>
+      </div>`;
+  } else {
+    const dt = Math.log(2) / slope;  // doubling time in months
+
+    if (dt < 6) {
+      bg = '#8B3A2E';
+      interp = '<strong>PSA-DT muy corto (&lt;6 meses).</strong> Enfermedad agresiva. Cumple criterio de alto riesgo en cualquier escenario (nmCRPC SPARTAN/PROSPER/ARAMIS, recidiva bioquímica de alto riesgo).';
+    } else if (dt < 10) {
+      bg = '#A36029';
+      interp = '<strong>PSA-DT &lt;10 meses.</strong> Cumple criterio de alto riesgo en nmCRPC — considerar intensificación con apalutamida, darolutamida o enzalutamida.';
+    } else if (dt < 12) {
+      bg = '#946F2B';
+      interp = '<strong>PSA-DT 10-12 meses.</strong> Por debajo del umbral STAMPEDE/EMBARK para alto riesgo BCR. Discutir intensificación según contexto clínico.';
+    } else {
+      bg = '#3F6B4F';
+      interp = '<strong>PSA-DT &gt;12 meses.</strong> Cinética favorable. Bajo riesgo de progresión a metástasis a corto plazo.';
+    }
+    resultHtml = `
+      <div class="calc-result" style="background:${bg};">
+        <div class="calc-result-label">PSA Doubling Time</div>
+        <div class="calc-result-value">${dt.toFixed(1)}<span class="calc-result-unit"> meses</span></div>
+        <div class="calc-interp">${interp}</div>
+      </div>`;
+  }
+  el.innerHTML = resultHtml;
+}
+
+/* ---------- 3c. GLEASON → ISUP ---------- */
+function setupGleasonGrid(containerId, key) {
+  document.querySelectorAll(`#${containerId} .gleason-cell`).forEach(cell => {
+    cell.addEventListener('click', () => {
+      if (cell.classList.contains('disabled')) return;
+      document.querySelectorAll(`#${containerId} .gleason-cell`).forEach(c => c.classList.remove('active'));
+      cell.classList.add('active');
+      state.gleason[key] = parseInt(cell.dataset.g);
+      calcGleason();
+    });
+  });
+}
+setupGleasonGrid('glPrimary', 'primary');
+setupGleasonGrid('glSecondary', 'secondary');
+
+function calcGleason() {
+  const { primary, secondary } = state.gleason;
+  const el = document.getElementById('gleasonResult');
+  if (primary === null || secondary === null) {
+    el.innerHTML = `<div class="calc-empty">Selecciona patrón primario y secundario</div>`;
+    return;
+  }
+  const sum = primary + secondary;
+  let isup, name, band;
+  if (sum <= 6) { isup = 1; name = 'ISUP Grade Group 1'; band = 'low'; }
+  else if (primary === 3 && secondary === 4) { isup = 2; name = 'ISUP Grade Group 2'; band = 'fav'; }
+  else if (primary === 4 && secondary === 3) { isup = 3; name = 'ISUP Grade Group 3'; band = 'unfav'; }
+  else if (sum === 8) { isup = 4; name = 'ISUP Grade Group 4'; band = 'high'; }
+  else if (sum === 9 || sum === 10) { isup = 5; name = 'ISUP Grade Group 5'; band = 'high'; }
+  else { isup = 1; name = 'ISUP Grade Group 1'; band = 'low'; }
+
+  const colors = { low: '#3F6B4F', fav: '#946F2B', unfav: '#A36029', high: '#8B3A2E' };
+  const interps = {
+    1: 'Cáncer clínicamente <strong>insignificante</strong> en pieza de RP. Candidato a active surveillance si PSA y cT lo permiten.',
+    2: 'Predominio patrón 3 con componente 4 menor. <strong>Intermedio favorable</strong> si PSA &lt;10 y cT1-2; valorar AS en seleccionados.',
+    3: 'Predominio patrón 4. <strong>Intermedio desfavorable</strong>. AS no indicada. Tratamiento radical estándar.',
+    4: 'Gleason 8 (suma de patrones de alto grado). <strong>Alto riesgo</strong> independientemente de PSA y cT.',
+    5: 'Gleason 9-10. <strong>Alto riesgo</strong>. Indicación de tratamiento multimodal con ADT largo.'
+  };
+
+  el.innerHTML = `
+    <div class="calc-result" style="background:${colors[band]};">
+      <div class="calc-result-label">Equivalencia ISUP 2014/2019</div>
+      <div class="calc-result-value">${name}</div>
+      <div style="font-family:'JetBrains Mono',monospace;font-size:14px;margin-top:8px;color:rgba(250,247,242,0.75);">
+        Gleason ${primary} + ${secondary} = ${sum}
+      </div>
+      <div class="calc-interp">${interps[isup]}</div>
+    </div>`;
+}
+
+/* ---------- 3d. CASTRATION ---------- */
+document.querySelectorAll('#testoUnitChips .chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    document.querySelectorAll('#testoUnitChips .chip').forEach(c => c.classList.remove('active'));
+    chip.classList.add('active');
+    state.testoUnit = chip.dataset.unit;
+    document.getElementById('testoUnit').textContent = state.testoUnit === 'ng' ? 'ng/dL' : 'nmol/L';
+    calcCastration();
+  });
+});
+document.getElementById('testoVal').addEventListener('input', calcCastration);
+
+function calcCastration() {
+  const v = parseFloat(document.getElementById('testoVal').value);
+  const el = document.getElementById('castResult');
+  if (isNaN(v) || v < 0) {
+    el.innerHTML = `<div class="calc-empty">Introduce el valor de testosterona sérica</div>`;
+    return;
+  }
+  // Convert everything to ng/dL
+  const ngdl = state.testoUnit === 'ng' ? v : v / 0.0347;
+  const nmol = state.testoUnit === 'nmol' ? v : v * 0.0347;
+
+  let band, status, interp;
+  if (ngdl < 20) {
+    band = '#3F6B4F';
+    status = 'Castración óptima';
+    interp = '<strong>Por debajo del umbral óptimo EAU 2026 (&lt;20 ng/dL · &lt;0.7 nmol/L).</strong> Asociado a mejor pronóstico oncológico en monoterapia ADT que el umbral histórico.';
+  } else if (ngdl < 50) {
+    band = '#946F2B';
+    status = 'Castración estándar';
+    interp = '<strong>Cumple definición regulatoria/clásica (&lt;50 ng/dL · &lt;1.7 nmol/L).</strong> No alcanza el umbral óptimo EAU 2026 (&lt;20 ng/dL). Considerar ajuste si ADT monoterapia y mal control bioquímico.';
+  } else {
+    band = '#8B3A2E';
+    status = 'NO castrado';
+    interp = '<strong>Por encima del umbral de castración (&gt;50 ng/dL).</strong> Verificar adherencia a LHRH/antagonista, posible escape, o reciente inicio de tratamiento. <strong>No diagnosticar CRPC</strong> sin testosterona en rango de castración confirmada.';
+  }
+  el.innerHTML = `
+    <div class="calc-result" style="background:${band};">
+      <div class="calc-result-label">${status}</div>
+      <div class="calc-result-value">${ngdl < 1 ? ngdl.toFixed(2) : Math.round(ngdl)}<span class="calc-result-unit"> ng/dL</span></div>
+      <div style="font-family:'JetBrains Mono',monospace;font-size:13px;margin-top:6px;color:rgba(250,247,242,0.75);">
+        ≡ ${nmol.toFixed(2)} nmol/L
+      </div>
+      <div class="calc-interp">${interp}</div>
+    </div>`;
+}
+
+
+/* =====================================================
+   4. MODALS
+   ===================================================== */
+
+const modalContent = {
+  about: {
+    title: 'Sobre esta app',
+    body: `
+      <p>Aplicación de apoyo a la decisión clínica basada en las <strong>EAU-EANM-ESTRO-ESUR-ISUP-SIOG Guidelines on Prostate Cancer 2026</strong> (Limited Update March 2026).</p>
+      <p>Diseñada para uso rápido en consulta. Incluye:</p>
+      <ul>
+        <li>Clasificador de riesgo según tabla 4.3</li>
+        <li>Recomendaciones de tratamiento por estadio (10 escenarios)</li>
+        <li>4 calculadoras clínicas: densidad PSA, PSA-DT, Gleason→ISUP y verificación de castración</li>
+      </ul>
+      <p><strong>Limitaciones:</strong> resumen de las recomendaciones — no sustituye al juicio clínico, comité multidisciplinar ni a la consulta directa de las guías originales.</p>
+    `
+  }
+};
+
+function openModal(key) {
+  const c = modalContent[key];
+  if (!c) return;
+  document.getElementById('modalTitle').textContent = c.title;
+  document.getElementById('modalBody').innerHTML = c.body;
+  document.getElementById('modalOverlay').classList.add('active');
+  document.body.style.overflow = 'hidden';
+}
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('active');
+  document.body.style.overflow = '';
+}
+function closeModalOnBg(e) {
+  if (e.target.id === 'modalOverlay') closeModal();
+}
+
+/* =====================================================
+   INIT
+   ===================================================== */
+
+// Run initial calculator updates
+calcDensity();
+calcPsaDt();
+calcGleason();
+calcCastration();
+
+// Prevent double-tap zoom on iOS without breaking click flow
+let lastTap = 0;
+document.addEventListener('touchend', e => {
+  const now = Date.now();
+  if (now - lastTap < 350 && e.target.closest('button, .chip, .gleason-cell, .stage-pill, .nav-btn, .calc-tab')) {
+    e.preventDefault();
+  }
+  lastTap = now;
+}, { passive: false });
+
+// Register service worker for offline support
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(err => console.log('SW registration failed:', err));
+  });
+}
+
+</script>
+
+</body>
+</html>
